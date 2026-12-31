@@ -197,3 +197,12 @@ Open the URL it prints. `npm test` runs the tests, and `npm run build` creates t
 | `src/shader/` | Shader renderer: formulas and passes |
 | `src/game/` | Course, race logic, gauges, input, sound, on-screen text in both languages (`i18n.js`) |
 | `test/` | Tests for the physics, the dune formula and the on-screen text |
+
+## License
+
+Released under the [MIT License](LICENSE). You may use, modify and redistribute the code, text and images free of charge, including commercially.
+
+- **Condition**: include the copyright and permission notice from `LICENSE` in copies or substantial portions.
+- **Warranty**: none. The author is not liable for problems arising from its use.
+
+Third-party work, such as three.js and the Barlow Condensed typeface, stays under its own license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the list and full texts.
