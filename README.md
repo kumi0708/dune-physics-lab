@@ -2,6 +2,12 @@
 
 走った跡がそのまま地形になる、ブラウザで動く砂丘ラリーゲームです。
 
+**▶ ブラウザで遊ぶ: https://kumi0708.github.io/dune-physics-lab/**
+
+パソコンのブラウザ向けです。操作にはキーボードかゲームパッドを使います。
+
+[シェーダー版で開く](https://kumi0708.github.io/dune-physics-lab/?view=shader) / [左右に並べて開く](https://kumi0708.github.io/dune-physics-lab/?view=split)
+
 同じ走行を 2 通りの方法で描き、切り替えたり左右に並べたりして見比べられます。
 
 - **今の版**: 地形と車をポリゴンで作り、three.js で描く
@@ -13,7 +19,7 @@
 | --- | --- |
 | ![今の版の車](docs/images/mesh.jpg) | ![シェーダー版の車](docs/images/shader.jpg) |
 
-## 起動
+## 手元で動かす
 
 ```bash
 npm install
