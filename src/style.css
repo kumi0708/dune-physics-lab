@@ -78,7 +78,9 @@ h1, h2, p, dl, dd { margin: 0; }
 .tyre i { display: block; width: 24px; height: 44px; margin: 0 auto 3px; border: 2px solid #fff; border-radius: 5px; background: linear-gradient(to top, var(--signal) var(--slip, 0%), #2a140559 0); box-shadow: 0 1px 8px #40200a66; }
 .tyre.air i { opacity: .4; }
 
-#lab { position: fixed; right: 18px; top: 226px; width: 232px; padding: 14px 16px 16px; display: grid; gap: 11px; font-size: 13px; }
+/* 右側はコース図と速度計で埋まるので左上に置く。--below は左下の計器のために空けておく高さ */
+#lab { --below: 160px; position: fixed; left: 18px; top: 18px; width: 232px; max-height: calc(100vh - 18px - var(--below)); overflow: auto; padding: 14px 16px 16px; display: grid; gap: 11px; font-size: 13px; }
+[data-mode=race] #lab { --below: 260px; }
 #lab header { display: flex; justify-content: space-between; align-items: center; }
 #lab h2 { font-size: 15px; }
 #lab header button { border: 0; padding: 6px 8px; font-size: 18px; margin: -6px -8px; }
@@ -126,11 +128,15 @@ h1, h2, p, dl, dd { margin: 0; }
   #section { display: none; }
   #left { width: 250px; }
   #map canvas { width: 120px; height: 120px; }
-  #lab { top: 160px; max-height: calc(100vh - 180px); overflow: auto; }
+  #lab { --below: 18px; }
+  [data-mode=race] #lab { --below: 124px; }
   #wheels { display: none; }
   #speedo b { font-size: 72px; }
   #title h1 span { font-size: 92px; }
   #title { gap: 13px; background: #2b1206a6; overflow: auto; }
   .keys { padding-top: 10px; gap: 2px; }
+}
+@media (max-width: 720px) { /* 横も狭いときは、コース図と速度計の間に収める */
+  #lab, [data-mode=race] #lab { --below: 170px; top: 160px; max-height: calc(100vh - 160px - var(--below)); }
 }
 @media (prefers-reduced-motion: reduce) { #toast, #hud { transition: none; } }
