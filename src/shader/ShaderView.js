@@ -121,7 +121,7 @@ export class ShaderView {
   }
 
   // ---- 砂の状態 ----
-  /** 変化した砂のブロックを覚える。今の版を描かない間は、その分も預かっておく */
+  /** 変化した砂のブロックを覚える。ポリゴン版を描かない間は、その分も預かっておく */
   collect(meshActive) {
     const { dirty } = this.field;
     for (let b = 0; b < dirty.length; b++) {

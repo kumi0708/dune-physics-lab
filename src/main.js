@@ -25,7 +25,12 @@ const TICK = 1 / 60;
 const BEST_KEY = 'wadachi.best';
 const VIEWS = ['砂', '締まり', '斜度', '流動'];
 const RENDERS = ['mesh', 'shader', 'split'];
-const RENDER_NAMES = { mesh: '今の版(ポリゴン)', shader: 'シェーダー版(数式だけ)', split: '左: 今の版 / 右: シェーダー版' };
+const RENDER_NAMES = { mesh: 'ポリゴン版(3D モデルで描く)', shader: 'シェーダー版(数式だけで描く)', split: '左: ポリゴン版 / 右: シェーダー版' };
+const RENDER_NOTES = {
+  mesh: '3D モデルを組み立てて描く、ゲームで一般的な方法',
+  shader: '3D モデルを使わず、車も砂丘も数式だけで描く方法',
+  split: '同じ走行を 2 つの方法で同時に描く。中央の線は動かせる',
+};
 const LEGENDS = ['', '左: ふかふか / 右: 固く締まった砂', '左: 平ら / 右: 安息角(崩れる寸前)', '左: 静止 / 右: いま流れている砂'];
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -121,7 +126,7 @@ class Game {
       this.hud.toast(`カメラ: ${CAMERAS[this.rig.mode]}`, 1.2);
     }));
     I.on('KeyV', playing(() => {
-      if (this.renderMode === 'shader') this.hud.toast('砂の可視化は今の版だけで見られる(B で切り替え)', 2.4);
+      if (this.renderMode === 'shader') this.hud.toast('砂の可視化はポリゴン版だけで見られる(B で切り替え)', 2.4);
       else this.setView((this.view + 1) % VIEWS.length, true);
     }));
     I.on('KeyG', playing(() => {
@@ -169,6 +174,7 @@ class Game {
   async setRender(mode) {
     this.renderMode = mode;
     document.querySelectorAll('#renders button').forEach((b) => b.classList.toggle('on', b.dataset.render === mode));
+    $('#renderNote').textContent = RENDER_NOTES[mode];
     const url = new URL(location.href);
     if (mode === 'mesh') url.searchParams.delete('view'); else url.searchParams.set('view', mode);
     history.replaceState(null, '', url);

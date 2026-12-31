@@ -9,7 +9,7 @@
 <body data-state="loading">
   <canvas id="view" aria-label="砂丘の走行画面"></canvas>
   <canvas id="shader" aria-label="砂丘の走行画面(シェーダー版)" hidden></canvas>
-  <div id="split" role="slider" aria-label="左右の境目" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0" hidden><span>今の版</span><span>シェーダー版</span></div>
+  <div id="split" role="slider" aria-label="左右の境目" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0" hidden><span>ポリゴン版</span><span>シェーダー版</span></div>
 
   <div id="hud" aria-hidden="true">
     <div id="clock"><span id="time">0:00.0</span><span id="penalty"></span></div>
@@ -70,7 +70,8 @@
       <button type="button" data-act="free">自由に走る</button>
     </div>
     <p id="best"></p>
-    <div class="seg" id="renders" role="group" aria-label="描き方"><button type="button" data-render="mesh">今の版</button><button type="button" data-render="shader">シェーダー版</button><button type="button" data-render="split">左右に並べる</button></div>
+    <div class="seg" id="renders" role="group" aria-label="描き方"><button type="button" data-render="mesh">ポリゴン版</button><button type="button" data-render="shader">シェーダー版</button><button type="button" data-render="split">左右に並べる</button></div>
+    <p id="renderNote" aria-live="polite"></p>
     <dl class="keys">
       <div><dt>W A S D / 矢印</dt><dd>走る・曲がる</dd></div>
       <div><dt>Space</dt><dd>サイドブレーキ</dd></div>

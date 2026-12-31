@@ -1,7 +1,7 @@
 // 車の形と塗装の数式。座標は物理と同じ(原点=重心, X=左, Y=上, Z=前)。
 import { station } from '../render/carModel.js';
 
-// 今の版と同じ設計寸法を、25cm おきの断面の表にする
+// ポリゴン版と同じ設計寸法を、25cm おきの断面の表にする
 const NK = 21, Z0 = -2.5;
 const f = (v) => v.toFixed(4);
 const rows = Array.from({ length: NK }, (_, i) => station(Math.max(-2.08, Math.min(2.14, Z0 + i * 0.25))));

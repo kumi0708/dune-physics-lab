@@ -108,6 +108,7 @@ h1, h2, p, dl, dd { margin: 0; }
 #title button:not(.primary):hover { background: #fff; color: var(--ink); }
 #renders { width: 100%; }
 #renders button.on, #renders button.on:hover { background: #fff; color: var(--ink); }
+#title #renderNote { font-size: 13px; line-height: 1.5; margin-top: -10px; }
 #best { font-family: var(--num); font-size: 18px !important; }
 #best:empty { display: none; }
 .keys { display: grid; gap: 5px; font-size: 13px; border-top: 1px solid #ffffff59; padding-top: 16px; }
