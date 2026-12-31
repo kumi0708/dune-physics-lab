@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 
 export const TIMES = {
-  dawn: { label: '朝', elev: 16, az: 222, dust: 1.5, fog: 0.00062, key: 0.3 },
-  noon: { label: '昼', elev: 44, az: 140, dust: 1.1, fog: 0.00045, key: 0.33 },
-  dusk: { label: '夕', elev: 7.5, az: 34, dust: 1.9, fog: 0.00075, key: 0.25 },
+  dawn: { elev: 16, az: 222, dust: 1.5, fog: 0.00062, key: 0.3 },
+  noon: { elev: 44, az: 140, dust: 1.1, fog: 0.00045, key: 0.33 },
+  dusk: { elev: 7.5, az: 34, dust: 1.9, fog: 0.00075, key: 0.25 },
 };
 
 const SHADOW_N = 1024;

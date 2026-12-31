@@ -1,5 +1,6 @@
 // 計器類。描画は 2D キャンバスと DOM だけで行う。
 import { SPEC } from '../vehicle/Vehicle.js';
+import { t as text } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const INK = '#1d1a16';
@@ -59,8 +60,8 @@ export class Hud {
     return [190 - x * s, 190 - z * s];
   }
 
-  toast(text, sec = 2) {
-    this.el.toast.textContent = text;
+  toast(message, sec = 2) {
+    this.el.toast.textContent = message;
     this.el.toast.classList.add('on');
     this.toastTimer = sec;
   }
@@ -81,15 +82,15 @@ export class Hud {
       const t = this.tyres[i];
       t.classList.toggle('air', !w.contact);
       t.firstChild.style.setProperty('--slip', `${Math.round(Math.abs(w.slip) * 100)}%`);
-      if (this.tick % 6 === 0) t.lastChild.textContent = w.contact ? `${(w.sink * 100).toFixed(0)}cm` : '浮';
+      if (this.tick % 6 === 0) t.lastChild.textContent = w.contact ? `${(w.sink * 100).toFixed(0)}cm` : text('airborne');
     });
     if (game.race) {
       const r = game.race;
       E.time.textContent = formatTime(r.time);
-      E.penalty.textContent = r.penalty ? `うち復帰 +${r.penalty}秒` : '';
+      E.penalty.textContent = r.penalty ? text('penalty', r.penalty) : '';
       const w = r.next;
       E.wpNo.textContent = r.index % r.points.length || r.points.length;
-      E.lap.textContent = `${Math.min(r.laps, r.lap + 1)}/${r.laps} 周`;
+      E.lap.textContent = text('lap', Math.min(r.laps, r.lap + 1), r.laps);
       const dx = w.x - car.pos[0], dz = w.z - car.pos[2];
       E.dist.textContent = Math.max(0, Math.round(Math.hypot(dx, dz)));
       const a = Math.atan2(dx, dz);
@@ -98,7 +99,7 @@ export class Hud {
     }
     if (this.tick % 2 === 0) this.#cross(car);
     else this.#drawMap(car, game);
-    if (this.tick % 12 === 0) E.moved.textContent = `動かした砂 ${this.field.stats.moved.toFixed(1)} m³`;
+    if (this.tick % 12 === 0) E.moved.textContent = text('moved', this.field.stats.moved.toFixed(1));
   }
 
   #arrow(rel) {

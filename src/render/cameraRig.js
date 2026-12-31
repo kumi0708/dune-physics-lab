@@ -1,7 +1,7 @@
 // 追従カメラ。どのモードでも砂に潜らない。
 import * as THREE from 'three';
 
-export const CAMERAS = ['追従', '遠景', 'タイヤ', 'ボンネット', '上空'];
+export const CAMERAS = ['chase', 'far', 'tyre', 'bonnet', 'aerial'];
 
 export class CameraRig {
   constructor(camera, field, dom) {

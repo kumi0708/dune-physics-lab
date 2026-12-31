@@ -5,11 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>轍 WADACHI — 砂丘オフロード</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e4571b'/%3E%3Cpath d='M3 24C11 24 14 9 20 9c5 0 5 15 9 15' fill='none' stroke='%23f3ead6' stroke-width='3'/%3E%3C/svg%3E">
+  <script>
+    // 言語は URL の ?lang= 、前回の選択、ブラウザの設定の順に決める(読み込み中の文字に間に合うよう、ここで行う)
+    (() => {
+      const ok = (v) => (v === 'ja' || v === 'en' ? v : null);
+      let saved = null;
+      try { saved = localStorage.getItem('wadachi.lang'); } catch { /* 読めない環境 */ }
+      document.documentElement.lang = ok(new URLSearchParams(location.search).get('lang')) || ok(saved) || (/^ja\b/i.test(navigator.language) ? 'ja' : 'en');
+    })();
+  </script>
+  <style>:root:lang(en) .ja, :root:lang(ja) .en { display: none; }</style>
 </head>
 <body data-state="loading">
-  <canvas id="view" aria-label="砂丘の走行画面"></canvas>
-  <canvas id="shader" aria-label="砂丘の走行画面(シェーダー版)" hidden></canvas>
-  <div id="split" role="slider" aria-label="左右の境目" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0" hidden><span>ポリゴン版</span><span>シェーダー版</span></div>
+  <canvas id="view" data-t-label="canvas"></canvas>
+  <canvas id="shader" data-t-label="canvasShader" hidden></canvas>
+  <div id="split" role="slider" data-t-label="divider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0" hidden><span data-t="mesh"></span><span data-t="shader"></span></div>
 
   <div id="hud" aria-hidden="true">
     <div id="clock"><span id="time">0:00.0</span><span id="penalty"></span></div>
@@ -20,7 +30,7 @@
 
     <div id="left">
       <section class="card" id="section">
-        <header><span>後輪の断面</span><span id="moved"></span></header>
+        <header><span data-t="section"></span><span id="moved"></span></header>
         <canvas width="640" height="190"></canvas>
       </section>
       <section class="card" id="book">
@@ -39,63 +49,65 @@
         <b id="kmh">0</b>
         <div><span>km/h</span><span id="gear">1</span></div>
         <div id="rpm"><i></i></div>
-        <div id="flags"><span id="fTc">TC</span><span id="fLock">デフロック</span><span id="fBar"></span></div>
+        <div id="flags"><span id="fTc">TC</span><span id="fLock" data-t="diffLock"></span><span id="fBar"></span></div>
       </div>
     </div>
   </div>
 
   <aside id="lab" class="card" hidden>
-    <header><h2>物理ラボ</h2><button type="button" data-act="lab" aria-label="閉じる">×</button></header>
-    <label>安息角<output></output><input type="range" data-key="reposeDeg" min="22" max="40" step="0.5"></label>
-    <label>湿り気<output></output><input type="range" data-key="moisture" min="0" max="1" step="0.05"></label>
-    <label>風<output></output><input type="range" data-key="wind" min="0" max="1" step="0.05"></label>
-    <label>空気圧<output></output><input type="range" data-key="pressure" min="0.5" max="2.4" step="0.1"></label>
-    <fieldset><legend>表示</legend>
+    <header><h2 data-t="lab"></h2><button type="button" data-act="lab" data-t-label="close">×</button></header>
+    <label><span data-t="repose"></span><output></output><input type="range" data-key="reposeDeg" min="22" max="40" step="0.5"></label>
+    <label><span data-t="moisture"></span><output></output><input type="range" data-key="moisture" min="0" max="1" step="0.05"></label>
+    <label><span data-t="wind"></span><output></output><input type="range" data-key="wind" min="0" max="1" step="0.05"></label>
+    <label><span data-t="pressure"></span><output></output><input type="range" data-key="pressure" min="0.5" max="2.4" step="0.1"></label>
+    <fieldset><legend data-t="view"></legend>
       <div class="seg" id="views">
-        <button type="button" data-view="0">砂</button><button type="button" data-view="1">締まり</button><button type="button" data-view="2">斜度</button><button type="button" data-view="3">流動</button>
+        <button type="button" data-view="0" data-t="view0"></button><button type="button" data-view="1" data-t="view1"></button><button type="button" data-view="2" data-t="view2"></button><button type="button" data-view="3" data-t="view3"></button>
       </div>
       <p id="legend"></p>
     </fieldset>
-    <fieldset><legend>時刻</legend>
-      <div class="seg" id="times"><button type="button" data-time="dawn">朝</button><button type="button" data-time="noon">昼</button><button type="button" data-time="dusk">夕</button></div>
+    <fieldset><legend data-t="time"></legend>
+      <div class="seg" id="times"><button type="button" data-time="dawn" data-t="dawn"></button><button type="button" data-time="noon" data-t="noon"></button><button type="button" data-time="dusk" data-t="dusk"></button></div>
     </fieldset>
-    <button type="button" data-act="reset-sand">砂丘を元に戻す</button>
+    <button type="button" data-act="reset-sand" data-t="resetSand"></button>
   </aside>
 
   <main id="title" class="screen">
-    <h1><span>轍</span><small>WADACHI</small></h1>
-    <p>走った跡が、そのまま地形になる。2 周目に待っているのは、自分が掘った砂丘だ。</p>
+    <div class="langs" role="group" data-t-label="language"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="en" lang="en">English</button></div>
+    <h1><span lang="ja">轍</span><small>WADACHI</small></h1>
+    <p data-t="lead"></p>
     <div class="actions">
-      <button type="button" class="primary" data-act="rally">ラリーを始める</button>
-      <button type="button" data-act="free">自由に走る</button>
+      <button type="button" class="primary" data-act="rally" data-t="rally"></button>
+      <button type="button" data-act="free" data-t="free"></button>
     </div>
     <p id="best"></p>
-    <div class="seg" id="renders" role="group" aria-label="描き方"><button type="button" data-render="mesh">ポリゴン版</button><button type="button" data-render="shader">シェーダー版</button><button type="button" data-render="split">左右に並べる</button></div>
+    <div class="seg" id="renders" role="group" data-t-label="renderer"><button type="button" data-render="mesh" data-t="mesh"></button><button type="button" data-render="shader" data-t="shader"></button><button type="button" data-render="split" data-t="split"></button></div>
     <p id="renderNote" aria-live="polite"></p>
     <dl class="keys">
-      <div><dt>W A S D / 矢印</dt><dd>走る・曲がる</dd></div>
-      <div><dt>Space</dt><dd>サイドブレーキ</dd></div>
-      <div><dt>Q / E</dt><dd>空気圧を下げる・上げる</dd></div>
-      <div><dt>G / F</dt><dd>TC・デフロック</dd></div>
-      <div><dt>C / V</dt><dd>カメラ・砂の可視化</dd></div>
-      <div><dt>B</dt><dd>描き方を切り替えて見比べる</dd></div>
-      <div><dt>R / L / Esc</dt><dd>車を起こす・物理ラボ・一時停止</dd></div>
+      <div><dt data-t="keyArrows"></dt><dd data-t="keyDrive"></dd></div>
+      <div><dt>Space</dt><dd data-t="keyHand"></dd></div>
+      <div><dt>Q / E</dt><dd data-t="keyPressure"></dd></div>
+      <div><dt>G / F</dt><dd data-t="keyTc"></dd></div>
+      <div><dt>C / V</dt><dd data-t="keyView"></dd></div>
+      <div><dt>B</dt><dd data-t="keyRender"></dd></div>
+      <div><dt>R / L / Esc</dt><dd data-t="keyOther"></dd></div>
     </dl>
   </main>
 
   <section id="pause" class="screen dialog"><div class="card">
-    <h2>一時停止</h2>
-    <div class="actions"><button type="button" class="primary" data-act="resume">走行に戻る</button><button type="button" data-act="title">タイトルへ</button></div>
+    <h2 data-t="paused"></h2>
+    <div class="actions"><button type="button" class="primary" data-act="resume" data-t="resume"></button><button type="button" data-act="title" data-t="toTitle"></button></div>
+    <div class="langs" role="group" data-t-label="language"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="en" lang="en">English</button></div>
   </div></section>
 
   <section id="result" class="screen dialog"><div class="card">
     <h2 id="medal"></h2>
     <p class="big" id="rTime"></p>
     <dl id="rList"></dl>
-    <div class="actions"><button type="button" class="primary" data-act="rally">もう一度走る</button><button type="button" data-act="title">タイトルへ</button></div>
+    <div class="actions"><button type="button" class="primary" data-act="rally" data-t="again"></button><button type="button" data-act="title" data-t="toTitle"></button></div>
   </div></section>
 
-  <div id="loading" class="screen"><p>風が砂丘をつくっています…</p></div>
+  <div id="loading" class="screen"><p><span class="ja">風が砂丘をつくっています…</span><span class="en">The wind is shaping the dunes…</span></p></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

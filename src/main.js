@@ -19,19 +19,13 @@ import { Input } from './game/input.js';
 import { Sound } from './game/audio.js';
 import { Hud, formatTime } from './game/hud.js';
 import { Race } from './game/race.js';
+import { t, setLang } from './game/i18n.js';
 import { Autopilot, createWaypoints, findPath } from './game/course.js';
 
 const TICK = 1 / 60;
 const BEST_KEY = 'wadachi.best';
-const VIEWS = ['砂', '締まり', '斜度', '流動'];
+const VIEWS = 4; // 砂、締まり、斜度、流動
 const RENDERS = ['mesh', 'shader', 'split'];
-const RENDER_NAMES = { mesh: 'ポリゴン版(3D モデルで描く)', shader: 'シェーダー版(数式だけで描く)', split: '左: ポリゴン版 / 右: シェーダー版' };
-const RENDER_NOTES = {
-  mesh: '3D モデルを組み立てて描く、ゲームで一般的な方法',
-  shader: '3D モデルを使わず、車も砂丘も数式だけで描く方法',
-  split: '同じ走行を 2 つの方法で同時に描く。中央の線は動かせる',
-};
-const LEGENDS = ['', '左: ふかふか / 右: 固く締まった砂', '左: 平ら / 右: 安息角(崩れる寸前)', '左: 静止 / 右: いま流れている砂'];
 const $ = (s) => document.querySelector(s);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -107,7 +101,7 @@ class Game {
       resume: () => this.pause(false),
       title: () => this.toTitle(),
       lab: () => this.toggleLab(),
-      'reset-sand': () => { this.resetSand(); this.hud.toast('砂丘を元に戻した'); },
+      'reset-sand': () => { this.resetSand(); this.hud.toast(t('sandReset')); },
     };
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -116,6 +110,7 @@ class Game {
       if (b.dataset.view) this.setView(+b.dataset.view);
       if (b.dataset.time) this.setTime(b.dataset.time);
       if (b.dataset.render) this.setRender(b.dataset.render);
+      if (b.dataset.lang) this.chooseLang(b.dataset.lang);
       b.blur();
     });
     const playing = (fn) => () => { if (this.state === 'race' || this.state === 'free') fn(); };
@@ -123,19 +118,19 @@ class Game {
     I.on('KeyR', playing(() => this.recover()));
     I.on('KeyC', playing(() => {
       this.rig.mode = (this.rig.mode + 1) % CAMERAS.length;
-      this.hud.toast(`カメラ: ${CAMERAS[this.rig.mode]}`, 1.2);
+      this.hud.toast(t('camera', t(CAMERAS[this.rig.mode])), 1.2);
     }));
     I.on('KeyV', playing(() => {
-      if (this.renderMode === 'shader') this.hud.toast('砂の可視化はポリゴン版だけで見られる(B で切り替え)', 2.4);
-      else this.setView((this.view + 1) % VIEWS.length, true);
+      if (this.renderMode === 'shader') this.hud.toast(t('viewMeshOnly'), 2.4);
+      else this.setView((this.view + 1) % VIEWS, true);
     }));
     I.on('KeyG', playing(() => {
       this.car.tractionControl = !this.car.tractionControl;
-      this.hud.toast(this.car.tractionControl ? 'TC 入: 空転を抑える' : 'TC 切: 踏みすぎると掘れる', 1.6);
+      this.hud.toast(this.car.tractionControl ? t('tcOn') : t('tcOff'), 1.6);
     }));
     I.on('KeyF', playing(() => {
       this.car.diffLock = !this.car.diffLock;
-      this.hud.toast(this.car.diffLock ? 'デフロック 入: 曲がりにくいが抜け出しやすい' : 'デフロック 切', 1.6);
+      this.hud.toast(this.car.diffLock ? t('lockOn') : t('lockOff'), 1.6);
     }));
     const bar = (d) => playing(() => this.setPressure(this.car.tirePressure + d));
     I.on('KeyQ', bar(-0.2));
@@ -146,11 +141,11 @@ class Game {
     }));
     I.on('KeyB', () => {
       this.setRender(RENDERS[(RENDERS.indexOf(this.renderMode) + 1) % RENDERS.length]);
-      this.hud.toast(RENDER_NAMES[this.renderMode], 1.8);
+      this.hud.toast(t(`${this.renderMode}Name`), 1.8);
     });
     this.#bindSplit();
     I.on('KeyL', playing(() => this.toggleLab()));
-    I.on('KeyM', () => this.hud.toast(this.sound.toggle() ? '消音' : '音を出す', 1));
+    I.on('KeyM', () => this.hud.toast(this.sound.toggle() ? t('muted') : t('unmuted'), 1));
     I.on('Escape', () => {
       if (this.state === 'pause') this.pause(false);
       else if (this.state === 'race' || this.state === 'free') this.pause(true);
@@ -174,12 +169,12 @@ class Game {
   async setRender(mode) {
     this.renderMode = mode;
     document.querySelectorAll('#renders button').forEach((b) => b.classList.toggle('on', b.dataset.render === mode));
-    $('#renderNote').textContent = RENDER_NOTES[mode];
+    $('#renderNote').textContent = t(`${mode}Note`);
     const url = new URL(location.href);
     if (mode === 'mesh') url.searchParams.delete('view'); else url.searchParams.set('view', mode);
     history.replaceState(null, '', url);
     if (mode !== 'mesh' && !this.shader) {
-      this.hud.toast('シェーダーを準備しています', 6);
+      this.hud.toast(t('preparing'), 6);
       try {
         this.shader = new ShaderView($('#shader'), this.field);
         this.resize();
@@ -191,7 +186,7 @@ class Game {
     }
     if (this.shaderFailed && this.renderMode !== 'mesh') {
       this.renderMode = 'mesh';
-      this.hud.toast('この環境ではシェーダー版を表示できない', 4);
+      this.hud.toast(t('shaderFailed'), 4);
       return this.setRender('mesh');
     }
     this.frameMs = 16;
@@ -243,7 +238,7 @@ class Game {
     u.uRepose.value = Math.tan(((p.reposeDeg + p.staticExtraDeg) * Math.PI) / 180);
     document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', +b.dataset.view === this.view));
     document.querySelectorAll('#times button').forEach((b) => b.classList.toggle('on', b.dataset.time === this.env.key));
-    $('#legend').textContent = LEGENDS[this.view];
+    $('#legend').textContent = t(`legend${this.view}`);
   }
 
   /** 安息角や湿り気を変えたとき、周囲の斜面を計算し直す */
@@ -267,7 +262,7 @@ class Game {
   setView(v, toast) {
     this.view = v;
     this.terrain.uniforms.uView.value = v;
-    if (toast) this.hud.toast(`表示: ${VIEWS[v]}`, 1.2);
+    if (toast) this.hud.toast(t('showing', t(`view${v}`)), 1.2);
     this.syncLab();
   }
 
@@ -323,6 +318,21 @@ class Game {
     return { x: p.x, z: p.z, heading: Math.atan2(q.x - p.x, q.z - p.z), path };
   }
 
+  #showBest() {
+    const best = +localStorage.getItem(BEST_KEY);
+    $('#best').textContent = best ? t('best', formatTime(best)) : '';
+  }
+
+  /** 利用者が言語を選んだとき。文字を組み立てて出している所も書き直す */
+  chooseLang(lang) {
+    setLang(lang, true);
+    $('#renderNote').textContent = t(`${this.renderMode}Note`);
+    this.#showBest();
+    this.syncLab();
+    this.hud.toast('', 0);
+    this.hud.el.toast.classList.remove('on');
+  }
+
   toTitle() {
     this.race = null;
     document.body.dataset.mode = 'title';
@@ -330,8 +340,7 @@ class Game {
     $('#lab').hidden = true;
     this.hud.el.count.textContent = '';
     this.setView(0);
-    const best = +localStorage.getItem(BEST_KEY);
-    $('#best').textContent = best ? `ベストタイム ${formatTime(best)}` : '';
+    this.#showBest();
     const s = this.startPoint();
     this.placeAt(s.x, s.z, s.heading);
     this.demo = 1;
@@ -372,7 +381,7 @@ class Game {
     this.countdown = 0;
     this.hud.el.count.textContent = '';
     $('#lab').hidden = innerWidth < 860;
-    this.hud.toast('時間制限なし。物理ラボで砂の性質を変えられる', 3.5);
+    this.hud.toast(t('freeHint'), 3.5);
   }
 
   pause(on) {
@@ -388,7 +397,7 @@ class Game {
     const [x, , z] = this.car.pos;
     if (this.race) {
       this.race.recover();
-      this.hud.toast('車を起こした(+5秒)');
+      this.hud.toast(t('recovered'));
       this.race.route({ x, z });
       const p = this.race.path[Math.min(3, this.race.path.length - 1)];
       this.placeAt(x, z, Math.atan2(p.x - x, p.z - z));
@@ -402,14 +411,14 @@ class Game {
     const best = +localStorage.getItem(BEST_KEY) || Infinity;
     const fresh = r.time < best;
     if (fresh) localStorage.setItem(BEST_KEY, r.time);
-    $('#medal').textContent = r.medal ? r.medal.name : '完走';
+    $('#medal').textContent = t(r.medal ? r.medal.key : 'finished');
     $('#rTime').textContent = formatTime(r.time);
     const rows = [
-      ['ベストタイム', fresh ? '更新' : formatTime(best)],
-      ['復帰ペナルティ', r.penalty ? `+${r.penalty} 秒` : 'なし'],
-      ['最高速度', `${Math.round(this.stats.top * 3.6)} km/h`],
-      ['最長ジャンプ', `${this.stats.jump.toFixed(1)} 秒`],
-      ['動かした砂', `${this.field.stats.moved.toFixed(1)} m³`],
+      [t('bestTime'), fresh ? t('newBest') : formatTime(best)],
+      [t('recoveryPenalty'), r.penalty ? `+${t('seconds', r.penalty)}` : t('none')],
+      [t('topSpeed'), `${Math.round(this.stats.top * 3.6)} km/h`],
+      [t('longestJump'), t('seconds', this.stats.jump.toFixed(1))],
+      [t('sandMoved'), `${this.field.stats.moved.toFixed(1)} m³`],
     ];
     $('#rList').replaceChildren(...rows.map(([a, b]) => {
       const d = document.createElement('div');
@@ -453,7 +462,7 @@ class Game {
           this.lastCount = n;
           this.hud.el.count.textContent = n > 0 ? n : '';
           this.sound.beep(n > 0 ? 440 : 880, n > 0 ? 0.12 : 0.4);
-          if (n === 0) { this.hud.toast('スタート', 1); this.countdown = 0; }
+          if (n === 0) { this.hud.toast(t('start'), 1); this.countdown = 0; }
         }
       }
     }
@@ -480,7 +489,7 @@ class Game {
 
     // 境界の外に出たら少し待って戻す
     if (!this.field.inside(car.pos[0], car.pos[2], 10)) {
-      if (this.outside === 0) this.hud.toast('コースの外に出た。引き返さないと戻される', 3.5);
+      if (this.outside === 0) this.hud.toast(t('outside'), 3.5);
       this.outside += TICK;
       if (this.outside > 5) {
         this.outside = 0;
@@ -498,7 +507,7 @@ class Game {
     this.stuck = trying && Math.abs(car.speed) < 0.7 && !(this.countdown > 0) ? this.stuck + TICK : 0;
     if (this.stuck > 2.5) {
       this.stuck = -6;
-      this.hud.toast(car.up < 0.5 ? 'R で車を起こす' : '埋まった。後退するか、Q で空気圧を下げる。R で復帰', 3.5);
+      this.hud.toast(car.up < 0.5 ? t('rollover') : t('stuck'), 3.5);
     }
 
     if (this.race && !(this.countdown > 0)) {
@@ -506,7 +515,7 @@ class Game {
       if (e === 'finish') this.finish();
       else if (e) {
         this.sound.beep(e === 'lap' ? 880 : 660, 0.2);
-        this.hud.toast(e === 'lap' ? '最終周。1 周目の轍が残っている' : `WP ${(this.race.index - 1) % this.points.length} 通過`, 1.8);
+        this.hud.toast(e === 'lap' ? t('lastLap') : t('passed', (this.race.index - 1) % this.points.length), 1.8);
       }
     }
   }
@@ -630,9 +639,10 @@ class Game {
   }
 }
 
+setLang(document.documentElement.lang);
 const game = new Game();
 window.wadachi = game; // 開発者ツールから状態を確認するため
 game.init().catch((e) => {
   console.error(e);
-  $('#loading p').textContent = 'WebGL 2 を初期化できませんでした。別のブラウザで開いてください。';
+  $('#loading p').textContent = t('noWebgl');
 });

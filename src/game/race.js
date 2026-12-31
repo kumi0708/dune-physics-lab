@@ -2,9 +2,9 @@
 import { findPath } from './course.js';
 
 export const MEDALS = [
-  { name: '金メダル', time: 310 },
-  { name: '銀メダル', time: 370 },
-  { name: '銅メダル', time: 460 },
+  { key: 'gold', time: 310 },
+  { key: 'silver', time: 370 },
+  { key: 'bronze', time: 460 },
 ];
 
 export class Race {

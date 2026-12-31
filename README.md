@@ -6,7 +6,7 @@
 
 **▶ ブラウザで遊ぶ: https://kumi0708.github.io/dune-physics-lab/**
 
-パソコンのブラウザ向けです。操作にはキーボードかゲームパッドを使います。
+パソコンのブラウザ向けです。操作にはキーボードかゲームパッドを使います。画面の文字は、タイトル画面か一時停止の画面で日本語と英語を切り替えられます。
 
 [数式だけで描くシェーダー版で開く](https://kumi0708.github.io/dune-physics-lab/?view=shader) / [左右に並べて開く](https://kumi0708.github.io/dune-physics-lab/?view=split)
 
@@ -184,6 +184,8 @@ p_y = \left( p_0 + h\,C + b\,d \right) \cdot s
 | `?view=shader` | シェーダー版 |
 | `?view=split` | 左右に並べる |
 
+`?lang=ja` か `?lang=en` を付けると、画面の言語も指定できます(両方付けるときは `?view=shader&lang=en`)。指定がなければ、前回選んだ言語、ブラウザの言語の順に決まります。
+
 ## 手元で動かす
 
 ```bash
@@ -201,5 +203,5 @@ npm run dev
 | `src/vehicle/` | 車両の物理 |
 | `src/render/` | ポリゴン版の空と光、砂・車体・砂煙の描画、画面効果 |
 | `src/shader/` | シェーダー版の数式と描画 |
-| `src/game/` | コース、レース進行、計器、入力、音 |
-| `test/` | 物理と砂丘の式のテスト |
+| `src/game/` | コース、レース進行、計器、入力、音、日英の文言(`i18n.js`) |
+| `test/` | 物理、砂丘の式、日英の文言のテスト |

@@ -4,18 +4,18 @@
 
 A dune rally game for the browser where the tracks you leave become the terrain. *Wadachi* is Japanese for "wheel rut".
 
-**▶ Play in your browser: https://kumi0708.github.io/dune-physics-lab/**
+**▶ Play in your browser: https://kumi0708.github.io/dune-physics-lab/?lang=en**
 
-Made for desktop browsers. You need a keyboard or a gamepad. The in-game text is in Japanese.
+Made for desktop browsers. You need a keyboard or a gamepad. Switch between English and Japanese on the title or pause screen.
 
-[Open the shader renderer](https://kumi0708.github.io/dune-physics-lab/?view=shader) / [Open both side by side](https://kumi0708.github.io/dune-physics-lab/?view=split)
+[Open the shader renderer](https://kumi0708.github.io/dune-physics-lab/?view=shader&lang=en) / [Open both side by side](https://kumi0708.github.io/dune-physics-lab/?view=split&lang=en)
 
-![Polygon renderer on the left, shader renderer on the right](docs/images/split.jpg)
+![Polygon renderer on the left, shader renderer on the right](docs/images/split-en.jpg)
 
 The same drive is drawn in two ways. You can switch between them or put them side by side.
 
-- **Polygon renderer** (ポリゴン版): builds the scene from 3D models, as most games do. Uses three.js.
-- **Shader renderer** (シェーダー版): no 3D models and no images. The car, dunes, sky and dust are all drawn from formulas.
+- **Polygon renderer**: builds the scene from 3D models, as most games do. Uses three.js.
+- **Shader renderer**: no 3D models and no images. The car, dunes, sky and dust are all drawn from formulas.
 
 | Polygon renderer | Shader renderer |
 | --- | --- |
@@ -23,10 +23,10 @@ The same drive is drawn in two ways. You can switch between them or put them sid
 
 ## How to play
 
-![Rally screen: rear-wheel cross-section and road book at bottom left, course map at top right, speedometer at bottom right](docs/images/play.jpg)
+![Rally screen: rear-wheel cross-section and road book at bottom left, course map at top right, speedometer at bottom right](docs/images/play-en.jpg)
 
-- **Rally** (ラリーを始める): visit eight checkpoints in order, for two laps against the clock. The ruts from lap one are still there on lap two.
-- **Free drive** (自由に走る): no time limit. Change how the sand behaves in the physics lab (L key).
+- **Rally**: visit eight checkpoints in order, for two laps against the clock. The ruts from lap one are still there on lap two.
+- **Free drive**: no time limit. Change how the sand behaves in the physics lab (L key).
 
 | Key | Action |
 | --- | --- |
@@ -176,6 +176,8 @@ Switch with the buttons on the title screen or the B key. In side-by-side mode, 
 | `?view=shader` | Shader renderer |
 | `?view=split` | Side by side |
 
+Add `?lang=en` or `?lang=ja` to choose the language (use `?view=shader&lang=en` for both). Otherwise the game uses your last choice, then your browser's language.
+
 ## Run it locally
 
 ```bash
@@ -193,5 +195,5 @@ Open the URL it prints. `npm test` runs the tests, and `npm run build` creates t
 | `src/vehicle/` | Vehicle physics |
 | `src/render/` | Polygon renderer: sky and light, sand, car, dust, screen effects |
 | `src/shader/` | Shader renderer: formulas and passes |
-| `src/game/` | Course, race logic, gauges, input, sound |
-| `test/` | Tests for the physics and the dune formula |
+| `src/game/` | Course, race logic, gauges, input, sound, on-screen text in both languages (`i18n.js`) |
+| `test/` | Tests for the physics, the dune formula and the on-screen text |
