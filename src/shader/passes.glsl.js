@@ -37,6 +37,13 @@ float ripple(vec2 p, float fine) {
   float b = sin(u * 9.3 + w * 0.42 + 1.7 * n2(p * 0.7)) * 0.4;
   return s * amp + b;
 }
+/** 遠くまで見える、間隔 1 m ほどの大きな波紋 */
+float swell(vec2 p) {
+  float u = dot(p, WIND), v = dot(p, vec2(-WIND.y, WIND.x)) - u * 0.09;
+  float w = (n2(vec2(u * 0.05, v * 0.06) + 71.0) - 0.5) * 16.0 + (n2(vec2(u * 0.16, v * 0.21) + 17.0) - 0.5) * 7.0;
+  float a = u * 5.8 + w;
+  return sin(a + 0.4 * sin(a + 0.6)) * (0.35 + 1.1 * n2(vec2(u * 0.09, v * 0.13) + 5.0));
+}
 float treadCell(vec2 p, vec2 off) {
   vec2 c = (floor(p / 1.4 + off) + 0.5 - off) * 1.4, l = p - c;
   vec2 d = stateAt(c).ba;
@@ -78,13 +85,21 @@ vec3 shadeSand(vec3 p, vec3 V, float t, float px) {
   }
   float worn = sat(st.g);
   float calm = (1.0 - worn) * (1.0 - lee) * (1.0 - uMoist * 0.75);
-  float cav = 0.0, f0 = 1.0 - smoothstep(0.02, 0.085, px / max(-V.y * 0.0 + dot(N, V), 0.12));
+  // 1 画素が砂の上で波を横切る長さ。波に沿って見るときは、斜めからでも遠くまで見分けられる
+  float nv0 = max(dot(N, V), 0.03), cr = sat(abs(dot(V.xz, WIND)) / max(length(V.xz), 1e-3));
+  float foot = px * length(vec2(length(vec2(cr, 0.28)) / nv0, 1.0));
+  float cav = 0.0, f0 = 1.0 - smoothstep(0.03, 0.10, foot), f1 = 1.0 - smoothstep(0.22, 0.75, foot);
+  if (f1 > 0.0 && calm > 0.02) {
+    float q = max(0.05, px), A = 0.0095 * calm * f1, w0 = swell(p.xz);
+    g += vec2(swell(p.xz + vec2(q, 0)) - w0, swell(p.xz + vec2(0, q)) - w0) / q * A;
+    cav -= w0 * 0.07 * calm * f1;
+  }
   float rp = 0.0;
   if (f0 > 0.0 && calm > 0.02) {
     float q = max(0.006, px * 0.7), fine = 1.0 - smoothstep(0.004, 0.02, px), A = 0.0052 * calm * f0;
     rp = ripple(p.xz, fine);
     g += vec2(ripple(p.xz + vec2(q, 0), fine) - rp, ripple(p.xz + vec2(0, q), fine) - rp) / q * A;
-    cav = -rp * 0.20 * calm * f0;
+    cav -= rp * 0.20 * calm * f0;
   }
   // 掘り返された砂の塊とタイヤの跡
   float near = 1.0 - smoothstep(0.006, 0.03, px);
