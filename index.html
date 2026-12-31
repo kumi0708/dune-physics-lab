@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轍 WADACHI — 砂丘オフロード</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e4571b'/%3E%3Cpath d='M3 24C11 24 14 9 20 9c5 0 5 15 9 15' fill='none' stroke='%23f3ead6' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body data-state="loading">
+  <canvas id="view" aria-label="砂丘の走行画面"></canvas>
+  <canvas id="shader" aria-label="砂丘の走行画面(シェーダー版)" hidden></canvas>
+  <div id="split" role="slider" aria-label="左右の境目" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0" hidden><span>今の版</span><span>シェーダー版</span></div>
+
+  <div id="hud" aria-hidden="true">
+    <div id="clock"><span id="time">0:00.0</span><span id="penalty"></span></div>
+    <div id="toast" role="status"></div>
+    <div id="count"></div>
+
+    <section class="card" id="map"><canvas width="380" height="380"></canvas></section>
+
+    <div id="left">
+      <section class="card" id="section">
+        <header><span>後輪の断面</span><span id="moved"></span></header>
+        <canvas width="640" height="190"></canvas>
+      </section>
+      <section class="card" id="book">
+        <div class="wp"><small>WP</small><b id="wpNo">1</b><small id="lap"></small></div>
+        <canvas width="150" height="150"></canvas>
+        <div class="nav"><b><span id="dist">0</span><small>m</small></b><span>CAP <span id="cap">000</span>°</span></div>
+      </section>
+    </div>
+
+    <div id="right">
+      <div id="wheels">
+        <div class="tyre"><i></i><span></span></div><div class="tyre"><i></i><span></span></div>
+        <div class="tyre"><i></i><span></span></div><div class="tyre"><i></i><span></span></div>
+      </div>
+      <div id="speedo">
+        <b id="kmh">0</b>
+        <div><span>km/h</span><span id="gear">1</span></div>
+        <div id="rpm"><i></i></div>
+        <div id="flags"><span id="fTc">TC</span><span id="fLock">デフロック</span><span id="fBar"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="lab" class="card" hidden>
+    <header><h2>物理ラボ</h2><button type="button" data-act="lab" aria-label="閉じる">×</button></header>
+    <label>安息角<output></output><input type="range" data-key="reposeDeg" min="22" max="40" step="0.5"></label>
+    <label>湿り気<output></output><input type="range" data-key="moisture" min="0" max="1" step="0.05"></label>
+    <label>風<output></output><input type="range" data-key="wind" min="0" max="1" step="0.05"></label>
+    <label>空気圧<output></output><input type="range" data-key="pressure" min="0.5" max="2.4" step="0.1"></label>
+    <fieldset><legend>表示</legend>
+      <div class="seg" id="views">
+        <button type="button" data-view="0">砂</button><button type="button" data-view="1">締まり</button><button type="button" data-view="2">斜度</button><button type="button" data-view="3">流動</button>
+      </div>
+      <p id="legend"></p>
+    </fieldset>
+    <fieldset><legend>時刻</legend>
+      <div class="seg" id="times"><button type="button" data-time="dawn">朝</button><button type="button" data-time="noon">昼</button><button type="button" data-time="dusk">夕</button></div>
+    </fieldset>
+    <button type="button" data-act="reset-sand">砂丘を元に戻す</button>
+  </aside>
+
+  <main id="title" class="screen">
+    <h1><span>轍</span><small>WADACHI</small></h1>
+    <p>走った跡が、そのまま地形になる。2 周目に待っているのは、自分が掘った砂丘だ。</p>
+    <div class="actions">
+      <button type="button" class="primary" data-act="rally">ラリーを始める</button>
+      <button type="button" data-act="free">自由に走る</button>
+    </div>
+    <p id="best"></p>
+    <div class="seg" id="renders" role="group" aria-label="描き方"><button type="button" data-render="mesh">今の版</button><button type="button" data-render="shader">シェーダー版</button><button type="button" data-render="split">左右に並べる</button></div>
+    <dl class="keys">
+      <div><dt>W A S D / 矢印</dt><dd>走る・曲がる</dd></div>
+      <div><dt>Space</dt><dd>サイドブレーキ</dd></div>
+      <div><dt>Q / E</dt><dd>空気圧を下げる・上げる</dd></div>
+      <div><dt>G / F</dt><dd>TC・デフロック</dd></div>
+      <div><dt>C / V</dt><dd>カメラ・砂の可視化</dd></div>
+      <div><dt>B</dt><dd>描き方を切り替えて見比べる</dd></div>
+      <div><dt>R / L / Esc</dt><dd>車を起こす・物理ラボ・一時停止</dd></div>
+    </dl>
+  </main>
+
+  <section id="pause" class="screen dialog"><div class="card">
+    <h2>一時停止</h2>
+    <div class="actions"><button type="button" class="primary" data-act="resume">走行に戻る</button><button type="button" data-act="title">タイトルへ</button></div>
+  </div></section>
+
+  <section id="result" class="screen dialog"><div class="card">
+    <h2 id="medal"></h2>
+    <p class="big" id="rTime"></p>
+    <dl id="rList"></dl>
+    <div class="actions"><button type="button" class="primary" data-act="rally">もう一度走る</button><button type="button" data-act="title">タイトルへ</button></div>
+  </div></section>
+
+  <div id="loading" class="screen"><p>風が砂丘をつくっています…</p></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
